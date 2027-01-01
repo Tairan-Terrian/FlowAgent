@@ -38,13 +38,45 @@ FlowAgent helps an LLM choose the next executable tool call in a long-horizon ta
 
 ## 🚀 Quick start
 
+### 1. Install
+
+The commands below use Bash, Git, and Python 3.12.
+
 ```bash
 git clone https://github.com/Tairan-Terrian/FlowAgent.git
 cd FlowAgent
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
+
+### 2. Prepare the data
+
+On first use, FlowAgent downloads the tools and data from a pinned revision of τ²-bench. It checks task IDs, tool definitions, and retail selector inputs across all three splits. This step requires no GPU or model weights.
+
+```bash
+python scripts/run_flowagent.py --prepare-only
+```
+
+### 3. Run the main experiment
+
+Choose one backbone on a Linux system with CUDA, NCCL, and BF16-capable GPUs. FlowAgent trains the LoRA executor using the included flow-matching hints, trains the retail selector, then evaluates the development and test splits.
+
+**Qwen2.5-7B-Instruct · 3 GPUs**
+
+```bash
+python scripts/run_flowagent.py --backbone qwen
+```
+
+**Llama-3.2-3B-Instruct · 2 GPUs**
+
+```bash
+python scripts/run_flowagent.py --backbone llama
+```
+
+The runner loads the selected model from Hugging Face by default. Pass `--model-path /path/to/model` to use local weights. To skip executor training, pass `--adapter-dir /path/to/adapter` with a matching LoRA adapter.
+
+Results are saved under `outputs/flowagent/<backbone>/`. See `test/summary.json` for aggregate metrics and `test/details.jsonl` for individual decisions.
 
 ## 📜 Citation
 
