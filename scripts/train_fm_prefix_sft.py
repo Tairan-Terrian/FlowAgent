@@ -375,6 +375,7 @@ def main():
 
     from peft import LoraConfig, TaskType, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers.utils import is_flash_attn_2_available
 
     out_dir = Path(args.out_dir)
     if rank == 0:
@@ -452,7 +453,7 @@ def main():
         args.model_path,
         torch_dtype=dtype,
         trust_remote_code=True,
-        attn_implementation="flash_attention_2",
+        attn_implementation="flash_attention_2" if is_flash_attn_2_available() else "sdpa",
     )
     base.config.use_cache = False
     if not args.no_gradient_checkpointing:

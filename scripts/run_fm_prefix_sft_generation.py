@@ -462,6 +462,7 @@ def main():
 
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers.utils import is_flash_attn_2_available
 
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
     dtype = pick_dtype(args.dtype)
@@ -474,7 +475,7 @@ def main():
         args.model_path,
         torch_dtype=dtype,
         trust_remote_code=True,
-        attn_implementation="flash_attention_2",
+        attn_implementation="flash_attention_2" if is_flash_attn_2_available() else "sdpa",
     )
     model = PeftModel.from_pretrained(base, args.adapter_dir).to(device)
     model.eval()
